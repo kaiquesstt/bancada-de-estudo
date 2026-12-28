@@ -260,6 +260,7 @@ body.solo{height:100dvh!important}body.solo .brand,body.solo .ql,body.solo #sVie
 .desk.solo.s-calc .calc{display:flex!important}.desk.solo.s-calc:not(.s-book) .keys{flex:1;grid-auto-rows:1fr}.desk.solo.s-calc:not(.s-book) .keys button{min-height:0}
 body.pip .desk.solo{padding:4px}
 .mtitle{display:none;font-weight:700;font-size:14px}
+body.solo #miniB{order:-1}body.solo .top{flex-wrap:nowrap;overflow:hidden}
 body.mini .desk,body.mini .unf{display:none!important}body.mini .top>*:not(#miniB):not(.mtitle){display:none!important}body.mini .mtitle{display:inline;margin-right:auto}body.mini .top{display:flex!important;flex-wrap:nowrap}
 .pipmenu{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:12px;display:grid;gap:8px;width:230px}
 .pipmenu[hidden]{display:none}.pipmenu b{font-size:14px}.pipmenu label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px}.pipmenu input{width:18px;height:18px}
@@ -807,7 +808,7 @@ if('serviceWorker' in navigator&&!inFrame&&location.protocol==='https:')navigato
 {const mb=$('#miniB'),standalone=matchMedia('(display-mode: standalone)').matches;if(PARTS.length||standalone)mb.hidden=false;let mini=null;
   const tgt=()=>QP.get('pip')?window.parent:window;
   mb.onclick=()=>{const t=tgt();if(!mini){mini={w:t.outerWidth,h:t.outerHeight};document.body.classList.add('mini');mb.title='Voltar ao tamanho anterior';mb.innerHTML='<svg viewBox="0 0 20 20"><rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/></svg>';try{t.resizeTo(Math.max(240,($('#mtitle').textContent.length*9)+90),96)}catch(e){}}
-    else{document.body.classList.remove('mini');mb.title='Recolher a janela';mb.innerHTML='<svg viewBox="0 0 20 20"><path d="M5 14.5h10"/></svg>';try{t.resizeTo(mini.w,mini.h)}catch(e){}mini=null}}}
+    else{document.body.classList.remove('mini');mb.title='Recolher a janela';mb.innerHTML='<svg viewBox="0 0 20 20"><path d="M5 14.5h10"/></svg>';const want=mini;try{t.resizeTo(want.w,want.h)}catch(e){}mini=null;setTimeout(()=>{if(t.outerHeight<want.h-60)flash('Se a janela não voltar sozinha, puxe a borda dela para aumentar')},400)}}}
 /* ---------- tema claro / escuro ---------- */
 {const el=$('#sTheme'),root=document.documentElement,viewer=root.getAttribute('data-theme');let th=store.get('theme','auto');
   const apply=()=>{if(th==='auto'){if(viewer)root.setAttribute('data-theme',viewer);else root.removeAttribute('data-theme')}else root.setAttribute('data-theme',th);el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===th)))};apply();
