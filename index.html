@@ -63,6 +63,7 @@ select{min-height:36px;border:1px solid var(--line);border-radius:8px;background
 <style>
 .top{position:relative;z-index:15;gap:6px 8px;padding:6px max(1.5vw,10px)}
 .brand{font-size:16px;margin-right:6px}
+#miniB svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .gear[aria-expanded=true]{background:var(--ink);color:var(--paper)}
 .opts{position:absolute;right:max(1.5vw,10px);top:calc(100% + 6px);width:min(380px,calc(100vw - 20px));background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:12px;display:grid;gap:12px}
@@ -84,8 +85,9 @@ body.focus .top{display:none}
   <span class="qsp"></span>
   <span class="seg" id="sView"><button data-v="board">Quadro</button><button data-v="all">Tudo</button><button data-v="book">Caderno</button></span>
   <button class="ib gear" id="optB" aria-expanded="false" aria-controls="opts" title="Opções"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.8"/><path d="M10 2.5v2.6M10 14.9v2.6M2.5 10h2.6M14.9 10h2.6M4.7 4.7l1.8 1.8M13.5 13.5l1.8 1.8M4.7 15.3l1.8-1.8M13.5 6.5l1.8-1.8"/></svg></button>
+  <button class="ib" id="miniB" hidden title="Recolher a janela" aria-label="Recolher a janela"><svg viewBox="0 0 20 20"><path d="M5 14.5h10"/></svg></button><span class="mtitle" id="mtitle"></span>
   <div class="opts" id="opts" hidden>
-    <section><h3>Exibição</h3><div class="row"><button class="btn" id="calcT" title="Mostrar ou esconder a calculadora (Alt+4)">Calculadora</button><button class="btn" id="instB" hidden>Instalar como programa</button><button class="btn" id="focusB" title="Esconde esta barra; tecla F volta">Modo foco (F)</button></div></section>
+    <section><h3>Exibição</h3><div class="row"><span class="opt">Tema <span class="seg" id="sTheme"><button data-v="auto">Auto</button><button data-v="light">Claro</button><button data-v="dark">Escuro</button></span></span></div><div class="row" style="margin-top:8px"><button class="btn" id="calcT" title="Mostrar ou esconder a calculadora (Alt+4)">Calculadora</button><button class="btn" id="instB" hidden>Instalar como programa</button><button class="btn" id="focusB" title="Esconde esta barra; tecla F volta">Modo foco (F)</button></div></section>
     <section><h3>Números</h3><div class="row">
       <span class="opt">Ângulos <span class="seg" id="sDeg"><button data-v="1">Graus</button><button data-v="0">Rad</button></span></span>
       <span class="opt">Decimal <span class="seg" id="sCom"><button data-v="1">2,5</button><button data-v="0">2.5</button></span></span>
@@ -95,6 +97,7 @@ body.focus .top{display:none}
       <form class="qform" id="qForm" hidden style="margin-top:8px"><label>Quantas questões? <input type="number" id="qNum" min="1" max="80" value="10"></label><button class="btn" type="submit">Criar</button><button class="btn" type="button" id="qCancel">Cancelar</button><small>As questões da sessão atual serão apagadas.</small></form></section>
   </div>
 </header>
+<div class="pipmenu" id="pipMenu" hidden role="dialog" aria-label="Sempre por cima"><b>Sempre por cima</b><label><input type="checkbox" value="board"> Quadro</label><label><input type="checkbox" value="book"> Caderno</label><label><input type="checkbox" value="calc"> Calculadora</label><button class="btn" id="pipGo">Abrir por cima</button><small>O navegador deixa só uma janela por cima; as partes escolhidas ficam juntas nela.</small></div>
 <button class="unf" id="unfocus" hidden title="Mostrar a barra (F)" aria-label="Mostrar a barra">▾</button>
 
 <style>
@@ -151,7 +154,7 @@ body.focus .top{display:none}
       <button class="ib" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg viewBox="0 0 20 20"><path d="M7.5 5L4 8.5 7.5 12M4 8.5h8a4 4 0 010 8h-3"/></svg></button>
       <button class="ib" id="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><svg viewBox="0 0 20 20"><path d="M12.5 5L16 8.5 12.5 12M16 8.5H8a4 4 0 000 8h3"/></svg></button>
       <button class="ib" id="cpImg" title="Copiar imagem do quadro" aria-label="Copiar imagem"><svg viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="10" height="10" rx="1.5"/><path d="M13.5 6.5V4.5a1 1 0 00-1-1h-8a1 1 0 00-1 1v8a1 1 0 001 1h2"/></svg></button>
-      <button class="ib winb" data-win="board" title="Abrir o quadro em outra janela" aria-label="Abrir o quadro em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button>
+      <button class="ib winb" data-win="board" title="Abrir o quadro em outra janela" aria-label="Abrir o quadro em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button><button class="ib pipb" data-win="board" title="Sempre por cima" aria-label="Quadro sempre por cima"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><rect x="10" y="10" width="5.5" height="4" rx=".8"/></svg></button>
       <button class="btn" id="clr">Limpar</button>
     </div>
   </div>
@@ -213,7 +216,7 @@ body.focus .top{display:none}
 <section class="card book" aria-label="Caderno de equações">
   <div class="bh">
     <h2>Caderno</h2>
-    <button class="ib winb" data-win="book" title="Abrir o caderno em outra janela" aria-label="Abrir o caderno em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button><button class="ib pipb" data-win="book" title="Caderno numa janelinha sempre por cima" aria-label="Caderno sempre por cima"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><rect x="10" y="10" width="5.5" height="4" rx=".8"/></svg></button>
+    <button class="ib winb" data-win="book" title="Abrir o caderno em outra janela" aria-label="Abrir o caderno em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button><button class="ib pipb" data-win="book" title="Sempre por cima (pode juntar com a calculadora)" aria-label="Caderno sempre por cima"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><rect x="10" y="10" width="5.5" height="4" rx=".8"/></svg></button>
     <span class="seg" id="sPr" title="Prática: só formata o que você escreve, sem dar resultado"><button data-v="1">Prática</button><button data-v="0">Com respostas</button></span>
     <button class="btn" id="chk" title="Marca ✓ ou ✗ em cada linha sem mostrar o valor certo">Conferir</button>
     <button class="btn" id="hideP" title="Esconde as linhas de cálculo que vêm antes de cada resposta marcada com ★">Ocultar passos</button>
@@ -247,14 +250,20 @@ body.focus .top{display:none}
 .disp{position:relative}.wbtns{position:absolute;right:6px;top:4px;display:flex;gap:2px}.wbtns .ib{width:32px;height:32px}.disp input{padding-right:72px}
 .bh .ib{width:36px;height:36px}
 body.noWin .winb,body.noWin .pipb,body.noPip .pipb{display:none}
-body.solo{height:100dvh!important}body.solo .brand,body.solo .ql,body.solo #sView{display:none}body.pip .top{display:none}
-.desk.solo{grid-template-columns:minmax(0,1fr)!important;height:auto;min-height:0;padding:8px}
-.desk.solo[data-solo=board] .side{display:none!important}.desk.solo[data-solo=board] .board{display:flex!important;height:auto!important;min-height:0}
-.desk.solo[data-solo=book] .board,.desk.solo[data-solo=book] .calc,.desk.solo[data-solo=calc] .board,.desk.solo[data-solo=calc] .book{display:none!important}
-.desk.solo[data-solo=book] .side,.desk.solo[data-solo=calc] .side{display:grid!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important}
-.desk.solo[data-solo=book] .book{display:flex!important;min-height:0!important}.solo .lines{max-height:none!important}
-.desk.solo[data-solo=calc] .calc{display:flex!important}.desk.solo[data-solo=calc] .keys{flex:1;grid-auto-rows:1fr}.desk.solo[data-solo=calc] .keys button{min-height:0}
-body.pip .desk.solo{padding:0}body.pip .card{border-radius:0;border:0}
+body.solo{height:100dvh!important}body.solo .brand,body.solo .ql,body.solo #sView,body.solo #qAdd{display:none}
+.desk.solo{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr);height:auto;min-height:0;padding:8px}
+.desk.solo:not(.s-board) .board,.desk.solo:not(.s-book) .book,.desk.solo:not(.s-calc) .calc,.desk.solo:not(.s-book):not(.s-calc) .side{display:none!important}
+.desk.solo.s-board .board{display:flex!important;height:auto!important;min-height:0}
+.desk.solo .side{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.desk.solo.s-book.s-calc .side{grid-template-rows:minmax(0,1fr) auto!important}
+.desk.solo.s-book .book{display:flex!important;min-height:0!important}.solo .lines{max-height:none!important}
+.desk.solo.s-calc .calc{display:flex!important}.desk.solo.s-calc:not(.s-book) .keys{flex:1;grid-auto-rows:1fr}.desk.solo.s-calc:not(.s-book) .keys button{min-height:0}
+body.pip .desk.solo{padding:4px}
+.mtitle{display:none;font-weight:700;font-size:14px}
+body.mini .desk,body.mini .unf{display:none!important}body.mini .top>*:not(#miniB):not(.mtitle){display:none!important}body.mini .mtitle{display:inline;margin-right:auto}body.mini .top{display:flex!important;flex-wrap:nowrap}
+.pipmenu{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:12px;display:grid;gap:8px;width:230px}
+.pipmenu[hidden]{display:none}.pipmenu b{font-size:14px}.pipmenu label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px}.pipmenu input{width:18px;height:18px}
+.pipmenu small{color:var(--mute);font-size:12px}
 .res{font:600 24px/1.15 "JetBrains Mono",monospace;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res.bad{color:var(--mute)}
 .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 8px}
@@ -272,7 +281,7 @@ body.pip .desk.solo{padding:0}body.pip .card{border-radius:0;border:0}
 .toast button{margin-left:10px;border:0;background:none;color:var(--paper);font-weight:700;text-decoration:underline;padding:4px}
 </style>
 <section class="card calc" aria-label="Calculadora">
-  <div class="disp"><span class="wbtns"><button class="ib winb" data-win="calc" title="Abrir a calculadora em outra janela" aria-label="Abrir a calculadora em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button><button class="ib pipb" data-win="calc" title="Calculadora numa janelinha sempre por cima" aria-label="Calculadora sempre por cima"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><rect x="10" y="10" width="5.5" height="4" rx=".8"/></svg></button></span><input id="cx" placeholder="Digite a conta…" autocomplete="off" spellcheck="false" aria-label="Conta"><div class="res" id="cr" aria-live="polite">0</div></div>
+  <div class="disp"><span class="wbtns"><button class="ib winb" data-win="calc" title="Abrir a calculadora em outra janela" aria-label="Abrir a calculadora em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button><button class="ib pipb" data-win="calc" title="Sempre por cima (pode juntar com o caderno)" aria-label="Calculadora sempre por cima"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><rect x="10" y="10" width="5.5" height="4" rx=".8"/></svg></button></span><input id="cx" placeholder="Digite a conta…" autocomplete="off" spellcheck="false" aria-label="Conta"><div class="res" id="cr" aria-live="polite">0</div></div>
   <div class="keys" id="keys"></div>
   <div class="hist" id="hist"></div>
 </section>
@@ -767,12 +776,18 @@ const QP=new URLSearchParams(location.search),SOLO=QP.get('p');
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 if(inFrame||SOLO)document.body.classList.add('noWin');
 if(!('documentPictureInPicture' in window)||inFrame)document.body.classList.add('noPip');
-if(['board','book','calc'].includes(SOLO)){const dk=$('#desk');document.body.classList.add('solo');dk.classList.add('solo');dk.dataset.solo=SOLO;if(QP.get('pip'))document.body.classList.add('pip');document.title=({board:'Quadro',book:'Caderno',calc:'Calculadora'})[SOLO]+' · Bancada'}
+const PARTS=(SOLO||'').split(',').filter(x=>['board','book','calc'].includes(x));
+if(PARTS.length){const dk=$('#desk');document.body.classList.add('solo');dk.classList.add('solo');PARTS.forEach(x=>dk.classList.add('s-'+x));if(QP.get('pip'))document.body.classList.add('pip');
+  document.title=PARTS.map(x=>({board:'Quadro',book:'Caderno',calc:'Calculadora'})[x]).join(' + ')+' · Bancada';$('#mtitle').textContent=document.title.replace(' · Bancada','')}
 const WSZ={board:[980,720],book:[580,820],calc:[380,620]};
 document.addEventListener('click',e=>{const b=e.target.closest('.winb');if(b){const k=b.dataset.win,[w,h]=WSZ[k];const wn=window.open(location.pathname+'?p='+k,'bancada-'+k,'popup=yes,width='+w+',height='+h);if(!wn)flash('O navegador bloqueou a janela. Permita pop-ups para este site.');return}
-  const pb=e.target.closest('.pipb');if(pb)openPip(pb.dataset.win)});
-async function openPip(k){try{const sz=k==='calc'?[340,540]:[480,620];const pw=await documentPictureInPicture.requestWindow({width:sz[0],height:sz[1]});pw.document.body.style.margin='0';
-  const f=pw.document.createElement('iframe');f.src=location.pathname+'?p='+k+'&pip=1';f.style.cssText='border:0;width:100vw;height:100vh;display:block';pw.document.body.append(f)}catch(e){flash('Não deu para abrir a janela por cima')}}
+  const pb=e.target.closest('.pipb');if(pb){e.stopPropagation();const m=$('#pipMenu');m.querySelectorAll('input').forEach(c=>c.checked=c.value===pb.dataset.win);m.hidden=false;
+    const rc=pb.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-246,rc.right-230))+'px';m.style.top=Math.min(innerHeight-260,rc.bottom+6)+'px'}});
+document.addEventListener('pointerdown',e=>{const m=$('#pipMenu');if(!m.hidden&&!m.contains(e.target)&&!e.target.closest('.pipb'))m.hidden=true});
+$('#pipGo').onclick=()=>{const m=$('#pipMenu');const ps=[...m.querySelectorAll('input:checked')].map(c=>c.value);if(!ps.length)return flash('Escolha pelo menos uma parte');m.hidden=true;openPip(ps)};
+async function openPip(ps){try{const w=ps.includes('board')?760:ps.includes('book')?500:340;const h=Math.min(screen.availHeight-80,ps.reduce((a,x)=>a+({board:520,book:560,calc:500})[x],ps.length>1?-80:40));
+  const pw=await documentPictureInPicture.requestWindow({width:w,height:h});pw.document.body.style.margin='0';
+  const f=pw.document.createElement('iframe');f.src=location.pathname+'?p='+ps.join(',')+'&pip=1';f.style.cssText='border:0;width:100vw;height:100vh;display:block';pw.document.body.append(f)}catch(e){flash('Não deu para abrir a janela por cima')}}
 window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('bancada:')||e.newValue==null)return;const k=e.key.slice(8);
   if(k==='set'){location.reload();return}
   applying=true;try{
@@ -787,6 +802,17 @@ window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('bancada:')||
   ib.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;ib.hidden=true};
   window.addEventListener('appinstalled',()=>{ib.hidden=true;flash('Bancada instalada como programa')})}
 if('serviceWorker' in navigator&&!inFrame&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- recolher janela ---------- */
+{const mb=$('#miniB'),standalone=matchMedia('(display-mode: standalone)').matches;if(PARTS.length||standalone)mb.hidden=false;let mini=null;
+  const tgt=()=>QP.get('pip')?window.parent:window;
+  mb.onclick=()=>{const t=tgt();if(!mini){mini={w:t.outerWidth,h:t.outerHeight};document.body.classList.add('mini');mb.title='Voltar ao tamanho anterior';mb.innerHTML='<svg viewBox="0 0 20 20"><rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/></svg>';try{t.resizeTo(Math.max(240,($('#mtitle').textContent.length*9)+90),96)}catch(e){}}
+    else{document.body.classList.remove('mini');mb.title='Recolher a janela';mb.innerHTML='<svg viewBox="0 0 20 20"><path d="M5 14.5h10"/></svg>';try{t.resizeTo(mini.w,mini.h)}catch(e){}mini=null}}}
+/* ---------- tema claro / escuro ---------- */
+{const el=$('#sTheme'),root=document.documentElement,viewer=root.getAttribute('data-theme');let th=store.get('theme','auto');
+  const apply=()=>{if(th==='auto'){if(viewer)root.setAttribute('data-theme',viewer);else root.removeAttribute('data-theme')}else root.setAttribute('data-theme',th);el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===th)))};apply();
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;th=b.dataset.v;store.set('theme',th);apply()});
+  window.addEventListener('storage',e=>{if(e.key==='bancada:theme'&&e.newValue){try{th=JSON.parse(e.newValue)}catch(_){}apply()}})}
 
 function settingsChanged(){store.set('set',S);applyAngles();evalAll();draw();if(cx.value.trim())calcUpdate()}
 applyAngles();

@@ -1,5 +1,5 @@
 // Guarda a Bancada no computador para abrir mesmo sem internet.
-const CACHE = 'bancada-v1';
+const CACHE = 'bancada-v2';
 const CORE = [
   './',
   './index.html',
