@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#141a21">
 <style>
 /* VOICE: bancada de trabalho calma, de professor; nada enfeita, tudo serve à conta
    IDEA: caderno quadriculado com margem vermelha
@@ -82,7 +85,7 @@ body.focus .top{display:none}
   <span class="seg" id="sView"><button data-v="board">Quadro</button><button data-v="all">Tudo</button><button data-v="book">Caderno</button></span>
   <button class="ib gear" id="optB" aria-expanded="false" aria-controls="opts" title="Opções"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.8"/><path d="M10 2.5v2.6M10 14.9v2.6M2.5 10h2.6M14.9 10h2.6M4.7 4.7l1.8 1.8M13.5 13.5l1.8 1.8M4.7 15.3l1.8-1.8M13.5 6.5l1.8-1.8"/></svg></button>
   <div class="opts" id="opts" hidden>
-    <section><h3>Exibição</h3><div class="row"><button class="btn" id="calcT" title="Mostrar ou esconder a calculadora (Alt+4)">Calculadora</button><button class="btn" id="focusB" title="Esconde esta barra; tecla F volta">Modo foco (F)</button></div></section>
+    <section><h3>Exibição</h3><div class="row"><button class="btn" id="calcT" title="Mostrar ou esconder a calculadora (Alt+4)">Calculadora</button><button class="btn" id="instB" hidden>Instalar como programa</button><button class="btn" id="focusB" title="Esconde esta barra; tecla F volta">Modo foco (F)</button></div></section>
     <section><h3>Números</h3><div class="row">
       <span class="opt">Ângulos <span class="seg" id="sDeg"><button data-v="1">Graus</button><button data-v="0">Rad</button></span></span>
       <span class="opt">Decimal <span class="seg" id="sCom"><button data-v="1">2,5</button><button data-v="0">2.5</button></span></span>
@@ -148,6 +151,7 @@ body.focus .top{display:none}
       <button class="ib" id="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg viewBox="0 0 20 20"><path d="M7.5 5L4 8.5 7.5 12M4 8.5h8a4 4 0 010 8h-3"/></svg></button>
       <button class="ib" id="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><svg viewBox="0 0 20 20"><path d="M12.5 5L16 8.5 12.5 12M16 8.5H8a4 4 0 000 8h3"/></svg></button>
       <button class="ib" id="cpImg" title="Copiar imagem do quadro" aria-label="Copiar imagem"><svg viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="10" height="10" rx="1.5"/><path d="M13.5 6.5V4.5a1 1 0 00-1-1h-8a1 1 0 00-1 1v8a1 1 0 001 1h2"/></svg></button>
+      <button class="ib winb" data-win="board" title="Abrir o quadro em outra janela" aria-label="Abrir o quadro em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button>
       <button class="btn" id="clr">Limpar</button>
     </div>
   </div>
@@ -209,6 +213,7 @@ body.focus .top{display:none}
 <section class="card book" aria-label="Caderno de equações">
   <div class="bh">
     <h2>Caderno</h2>
+    <button class="ib winb" data-win="book" title="Abrir o caderno em outra janela" aria-label="Abrir o caderno em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button><button class="ib pipb" data-win="book" title="Caderno numa janelinha sempre por cima" aria-label="Caderno sempre por cima"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><rect x="10" y="10" width="5.5" height="4" rx=".8"/></svg></button>
     <span class="seg" id="sPr" title="Prática: só formata o que você escreve, sem dar resultado"><button data-v="1">Prática</button><button data-v="0">Com respostas</button></span>
     <button class="btn" id="chk" title="Marca ✓ ou ✗ em cada linha sem mostrar o valor certo">Conferir</button>
     <button class="btn" id="hideP" title="Esconde as linhas de cálculo que vêm antes de cada resposta marcada com ★">Ocultar passos</button>
@@ -239,6 +244,17 @@ body.focus .top{display:none}
 .calc{padding:0}
 .disp{padding:6px 12px 4px;border-bottom:1px solid var(--line);display:grid;gap:2px}
 .disp input{border:0;background:none;font:18px "JetBrains Mono",monospace;padding:4px 0;outline:none;width:100%}
+.disp{position:relative}.wbtns{position:absolute;right:6px;top:4px;display:flex;gap:2px}.wbtns .ib{width:32px;height:32px}.disp input{padding-right:72px}
+.bh .ib{width:36px;height:36px}
+body.noWin .winb,body.noWin .pipb,body.noPip .pipb{display:none}
+body.solo{height:100dvh!important}body.solo .brand,body.solo .ql,body.solo #sView{display:none}body.pip .top{display:none}
+.desk.solo{grid-template-columns:minmax(0,1fr)!important;height:auto;min-height:0;padding:8px}
+.desk.solo[data-solo=board] .side{display:none!important}.desk.solo[data-solo=board] .board{display:flex!important;height:auto!important;min-height:0}
+.desk.solo[data-solo=book] .board,.desk.solo[data-solo=book] .calc,.desk.solo[data-solo=calc] .board,.desk.solo[data-solo=calc] .book{display:none!important}
+.desk.solo[data-solo=book] .side,.desk.solo[data-solo=calc] .side{display:grid!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important}
+.desk.solo[data-solo=book] .book{display:flex!important;min-height:0!important}.solo .lines{max-height:none!important}
+.desk.solo[data-solo=calc] .calc{display:flex!important}.desk.solo[data-solo=calc] .keys{flex:1;grid-auto-rows:1fr}.desk.solo[data-solo=calc] .keys button{min-height:0}
+body.pip .desk.solo{padding:0}body.pip .card{border-radius:0;border:0}
 .res{font:600 24px/1.15 "JetBrains Mono",monospace;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res.bad{color:var(--mute)}
 .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 8px}
@@ -256,7 +272,7 @@ body.focus .top{display:none}
 .toast button{margin-left:10px;border:0;background:none;color:var(--paper);font-weight:700;text-decoration:underline;padding:4px}
 </style>
 <section class="card calc" aria-label="Calculadora">
-  <div class="disp"><input id="cx" placeholder="Digite a conta…" autocomplete="off" spellcheck="false" aria-label="Conta"><div class="res" id="cr" aria-live="polite">0</div></div>
+  <div class="disp"><span class="wbtns"><button class="ib winb" data-win="calc" title="Abrir a calculadora em outra janela" aria-label="Abrir a calculadora em outra janela"><svg viewBox="0 0 20 20"><path d="M11.5 3.5h5v5M16.5 3.5L9 11M14 12.5v4H3.5V6H8"/></svg></button><button class="ib pipb" data-win="calc" title="Calculadora numa janelinha sempre por cima" aria-label="Calculadora sempre por cima"><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="1.5"/><rect x="10" y="10" width="5.5" height="4" rx=".8"/></svg></button></span><input id="cx" placeholder="Digite a conta…" autocomplete="off" spellcheck="false" aria-label="Conta"><div class="res" id="cr" aria-live="polite">0</div></div>
   <div class="keys" id="keys"></div>
   <div class="hist" id="hist"></div>
 </section>
@@ -269,7 +285,8 @@ body.focus .top{display:none}
 <script>
 {
 const $=s=>document.querySelector(s);
-const store={get(k,d){try{const v=localStorage.getItem('bancada:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bancada:'+k,JSON.stringify(v))}catch(e){}}};
+let applying=false;
+const store={get(k,d){try{const v=localStorage.getItem('bancada:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){if(applying)return;try{localStorage.setItem('bancada:'+k,JSON.stringify(v))}catch(e){}}};
 let sess=null;
 const toastEl=$('#toast');let tT;
 function flash(m,act){toastEl.textContent=m;if(act){const b=document.createElement('button');b.textContent=act.label;b.onclick=()=>{act.fn();toastEl.classList.remove('on')};toastEl.append(' ',b)}toastEl.classList.toggle('act',!!act);toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),act?5000:2600)}
@@ -554,7 +571,7 @@ function bbox(o){if(o.t==='img')return{x:o.x,y:o.y,w:o.w,h:o.h};if(o.t==='pen'){
   const x=Math.min(o.x1,o.x2),y=Math.min(o.y1,o.y2);return{x,y,w:Math.abs(o.x2-o.x1),h:Math.abs(o.y2-o.y1)}}
 function shift(o,dx,dy){if(o.t==='ang'){o.x0+=dx;o.y0+=dy}if(o.t==='pen')o.p=o.p.map(q=>[q[0]+dx,q[1]+dy]);else if(o.t==='img'||o.t==='text'||o.t==='axes'){o.x+=dx;o.y+=dy}else{o.x1+=dx;o.y1+=dy;o.x2+=dx;o.y2+=dy}}
 function save(){store.set('objs',objs);syncSheet();const used={};[objs,...(sess?sess.sheets.map(x=>x.objs):[])].forEach(a=>(a||[]).forEach(o=>{if(o.t==='img'&&IM[o.id])used[o.id]=IM[o.id]}));
-  try{localStorage.setItem('bancada:imgs',JSON.stringify(used))}catch(e){flash('Imagem grande demais para ficar salva: ela some se recarregar a página')}}
+  if(!applying)try{localStorage.setItem('bancada:imgs',JSON.stringify(used))}catch(e){flash('Imagem grande demais para ficar salva: ela some se recarregar a página')}}
 function snap(){undo.push(JSON.stringify(objs));if(undo.length>150)undo.shift();redo=[]}
 function push(o){snap();objs.push(o);save();draw()}
 function dseg(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;let t=l?((px-x1)*dx+(py-y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-x1-t*dx,py-y1-t*dy)}
@@ -744,6 +761,32 @@ let foc=store.get('focus',false);const uf=$('#unfocus');
 const paintF2=()=>{document.body.classList.toggle('focus',foc);uf.hidden=!foc;if(foc)setO(false)};paintF2();
 const togF=()=>{foc=!foc;store.set('focus',foc);paintF2()};$('#focusB').onclick=togF;uf.onclick=togF;
 document.addEventListener('keydown',e=>{const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='f'||e.key==='F')){e.preventDefault();togF()}})}
+
+/* ---------- janelas separadas, sempre por cima e instalação ---------- */
+const QP=new URLSearchParams(location.search),SOLO=QP.get('p');
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(inFrame||SOLO)document.body.classList.add('noWin');
+if(!('documentPictureInPicture' in window)||inFrame)document.body.classList.add('noPip');
+if(['board','book','calc'].includes(SOLO)){const dk=$('#desk');document.body.classList.add('solo');dk.classList.add('solo');dk.dataset.solo=SOLO;if(QP.get('pip'))document.body.classList.add('pip');document.title=({board:'Quadro',book:'Caderno',calc:'Calculadora'})[SOLO]+' · Bancada'}
+const WSZ={board:[980,720],book:[580,820],calc:[380,620]};
+document.addEventListener('click',e=>{const b=e.target.closest('.winb');if(b){const k=b.dataset.win,[w,h]=WSZ[k];const wn=window.open(location.pathname+'?p='+k,'bancada-'+k,'popup=yes,width='+w+',height='+h);if(!wn)flash('O navegador bloqueou a janela. Permita pop-ups para este site.');return}
+  const pb=e.target.closest('.pipb');if(pb)openPip(pb.dataset.win)});
+async function openPip(k){try{const sz=k==='calc'?[340,540]:[480,620];const pw=await documentPictureInPicture.requestWindow({width:sz[0],height:sz[1]});pw.document.body.style.margin='0';
+  const f=pw.document.createElement('iframe');f.src=location.pathname+'?p='+k+'&pip=1';f.style.cssText='border:0;width:100vw;height:100vh;display:block';pw.document.body.append(f)}catch(e){flash('Não deu para abrir a janela por cima')}}
+window.addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('bancada:')||e.newValue==null)return;const k=e.key.slice(8);
+  if(k==='set'){location.reload();return}
+  applying=true;try{
+    if(k==='imgs'){try{Object.assign(IM,JSON.parse(e.newValue))}catch(_){}draw()}
+    else if(k==='sess'){const st=JSON.parse(e.newValue);if(!st||!Array.isArray(st.sheets))return;const a=document.activeElement,ed=editIdx!=null&&a&&a.classList&&a.classList.contains('src');sess=st;const x=sess.sheets[sess.cur]||{lines:[],ans:[],objs:[]};
+      if(!drag&&!cur){objs=x.objs||[];sel=null}
+      if(!ed){lines=(x.lines||[]).slice();ans=(x.ans||[]).slice();while(ans.length<lines.length)ans.push(false);editIdx=null;renderLines()}else evalAll();
+      draw();paintQ(true)}
+    else if(k==='hist'){hist=JSON.parse(e.newValue)||[];paintHist()}
+  }catch(_){}finally{applying=false}});
+{let dp=null;const ib=$('#instB');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.hidden=false});
+  ib.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;ib.hidden=true};
+  window.addEventListener('appinstalled',()=>{ib.hidden=true;flash('Bancada instalada como programa')})}
+if('serviceWorker' in navigator&&!inFrame&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 function settingsChanged(){store.set('set',S);applyAngles();evalAll();draw();if(cx.value.trim())calcUpdate()}
 applyAngles();
