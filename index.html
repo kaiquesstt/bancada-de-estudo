@@ -224,6 +224,7 @@ body.focus .top{display:none}
     <button class="btn" id="chk" title="Marca ✓ ou ✗ em cada linha sem mostrar o valor certo">Conferir</button>
     <button class="btn" id="hideP" title="Esconde as linhas de cálculo que vêm antes de cada resposta marcada com ★">Ocultar passos</button>
     <button class="btn" id="fT" aria-pressed="false" title="Fórmulas por assunto para inserir com um clique">Fórmulas</button>
+    <button class="btn" id="nbClr" title="Apaga só as contas do caderno desta questão">Limpar</button>
     <button class="btn" id="cpTex" title="Cola no Word: Inserir › Equação › LaTeX">Copiar LaTeX</button>
     <details class="help"><summary>Como escrever</summary><ul>
       <li><b>Prática</b>: nada é calculado, você escreve a resposta. <code>Total = 240 + 200 + 160 = 600</code></li>
@@ -263,7 +264,7 @@ body.solo{height:100dvh!important}body.solo .brand,body.solo .ql,body.solo #sVie
 .desk.solo.s-calc .calc{display:flex!important}.desk.solo.s-calc:not(.s-book) .keys{flex:1;grid-auto-rows:1fr}.desk.solo.s-calc:not(.s-book) .keys button{min-height:0}
 body.pip .desk.solo{padding:4px}
 .mtitle{display:none;font-weight:700;font-size:14px}
-body.solo #miniB{order:-1}body.solo .top{flex-wrap:nowrap;overflow:hidden}
+body.solo #miniB{order:-1}body.solo .top{flex-wrap:nowrap}body.solo .qs{flex:0 1 auto;min-width:0}body.solo .opts{max-height:calc(100dvh - 70px);overflow:auto}
 body.mini .desk,body.mini .unf{display:none!important}body.mini .top>*:not(#miniB):not(.mtitle){display:none!important}body.mini .mtitle{display:inline;margin-right:auto}body.mini .top{display:flex!important;flex-wrap:nowrap}
 .pipmenu{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);padding:12px;display:grid;gap:8px;width:230px}
 .pipmenu[hidden]{display:none}.pipmenu b{font-size:14px}.pipmenu label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:32px}.pipmenu input{width:18px;height:18px}
@@ -646,6 +647,7 @@ function doUndo(){if(!undo.length)return;redo.push(JSON.stringify(objs));objs=JS
 function doRedo(){if(!redo.length)return;undo.push(JSON.stringify(objs));objs=JSON.parse(redo.pop());save();draw()}
 $('#undo').onclick=doUndo;$('#redo').onclick=doRedo;
 function twoStep(btn,label,fn){let armed=false,tm;btn.addEventListener('click',()=>{if(!armed){armed=true;btn.textContent='Confirmar?';btn.classList.add('warn');tm=setTimeout(()=>{armed=false;btn.textContent=label;btn.classList.remove('warn')},3000);return}clearTimeout(tm);armed=false;btn.textContent=label;btn.classList.remove('warn');fn()})}
+twoStep($('#nbClr'),'Limpar',()=>{lastDel=null;lines=[];ans=[];editIdx=null;showMarks=false;renderLines();nbIn.focus();flash('Caderno limpo')});
 twoStep($('#clr'),'Limpar',()=>{snap();objs=[];save();draw();flash('Quadro limpo. Ctrl+Z desfaz')});
 twoStep($('#newSheet'),'Limpar questão',()=>{snap();objs=[];save();draw();lines=[];ans=[];editIdx=null;cx.value='';store.set('ex',false);$('#exn').hidden=true;renderLines();nbIn.focus();flash('Questão limpa. Ctrl+Z recupera o desenho')});
 $('#cpImg').onclick=()=>{try{const off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;const c=off.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);draw(c,W,H);
