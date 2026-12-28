@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bolinha</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none}
+.b{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s}
+.b:hover{transform:scale(1.08)}
+.b svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.board{background:#1f5fbf}.book{background:#e0453a}.calc{background:#17202b}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+</style>
+</head>
+<body>
+<div class="b" id="b" role="button" tabindex="0"></div>
+<script>
+{
+const k = new URLSearchParams(location.search).get('b');
+const el = document.getElementById('b');
+const ICON = {
+  board: ['Quadro', '<svg viewBox="0 0 24 24"><path d="M5 19L18 6M11 5.5h7.5V13"/></svg>'],
+  book: ['Caderno', '<svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17M12 8.5h4M12 12h4M12 15.5h3"/></svg>'],
+  calc: ['Calculadora', '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>'],
+}[k] || ['Bancada', ''];
+el.className = 'b ' + k;
+document.title = ICON[0];
+el.innerHTML = ICON[1];
+el.title = ICON[0] + ' — clique para abrir, arraste para mover, botão direito para opções';
+el.setAttribute('aria-label', ICON[0]);
+const api = window.bancadaDesk;
+let down = null, moved = false;
+el.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  down = { x: e.screenX, y: e.screenY }; moved = false;
+  el.setPointerCapture(e.pointerId); api.dragStart();
+});
+el.addEventListener('pointermove', e => {
+  if (!down) return;
+  const dx = e.screenX - down.x, dy = e.screenY - down.y;
+  if (!moved && Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+  if (moved) api.dragMove(dx, dy);
+});
+el.addEventListener('pointerup', () => {
+  if (!down) return;
+  if (moved) api.dragEnd(); else api.open(k);
+  down = null;
+});
+el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') api.open(k); });
+el.addEventListener('contextmenu', e => { e.preventDefault(); api.menu(); });
+}
+</script>
+</body>
+</html>

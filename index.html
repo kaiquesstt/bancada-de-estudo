@@ -56,6 +56,7 @@ select{min-height:36px;border:1px solid var(--line);border-radius:8px;background
 .qform[hidden]{display:none}
 .qform input{width:76px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
 .qform small{color:var(--margin)}
+.bkp{display:grid;gap:6px;margin-top:8px}.bkp[hidden]{display:none}.bkp textarea{width:100%;font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px}.bkp input[type=file]{font-size:13px;max-width:100%}.bkp small{color:var(--margin)}
 .shot{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:20;padding:16px}
 .shot div{background:var(--paper);border-radius:12px;padding:12px;max-width:min(960px,100%);max-height:100%;overflow:auto;display:grid;gap:8px}
 .shot img{max-width:100%;border:1px solid var(--line)}
@@ -93,6 +94,8 @@ body.focus .top{display:none}
       <span class="opt">Decimal <span class="seg" id="sCom"><button data-v="1">2,5</button><button data-v="0">2.5</button></span></span>
       <label class="opt">Casas <select id="sDec"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label></div></section>
     <section><h3>Questão aberta</h3><div class="row"><button class="btn" id="cpAll" title="Copia o quadro e o caderno desta questão numa imagem só">Copiar folha</button><button class="btn" id="newSheet" title="Apaga só a questão aberta">Limpar questão</button></div></section>
+    <section><h3>Backup</h3><div class="row"><button class="btn" id="bkOut" title="Salva todas as questões, contas, desenhos e ajustes num arquivo">Exportar dados</button><button class="btn" id="bkIn" title="Traz de volta um arquivo exportado (substitui o que está aqui)">Importar dados</button></div>
+      <div class="bkp" id="bkPanel" hidden><textarea id="bkTxt" rows="3" placeholder="Cole aqui o texto exportado, ou escolha o arquivo"></textarea><div class="row"><input type="file" id="bkFile" accept=".json,application/json"><button class="btn" id="bkGo">Importar</button><button class="btn" id="bkX" type="button">Cancelar</button></div><small>Importar substitui os dados desta versão.</small></div></section>
     <section><h3>Sessão</h3><div class="row"><button class="btn" id="qNew" title="Começa uma sessão com o número de questões que você escolher">Nova sessão</button><button class="btn" id="qWipe" title="Apaga todas as questões e o histórico; nada fica salvo">Apagar tudo</button></div>
       <form class="qform" id="qForm" hidden style="margin-top:8px"><label>Quantas questões? <input type="number" id="qNum" min="1" max="80" value="10"></label><button class="btn" type="submit">Criar</button><button class="btn" type="button" id="qCancel">Cancelar</button><small>As questões da sessão atual serão apagadas.</small></form></section>
   </div>
@@ -775,7 +778,8 @@ document.addEventListener('keydown',e=>{const a=document.activeElement;if(a&&(a.
 /* ---------- janelas separadas, sempre por cima e instalação ---------- */
 const QP=new URLSearchParams(location.search),SOLO=QP.get('p');
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
-if(inFrame||SOLO)document.body.classList.add('noWin');
+const DESK=!!window.bancadaDesk;
+if(inFrame||SOLO||DESK)document.body.classList.add('noWin');if(DESK)document.body.classList.add('noPip','desk-app');
 if(!('documentPictureInPicture' in window)||inFrame)document.body.classList.add('noPip');
 const PARTS=(SOLO||'').split(',').filter(x=>['board','book','calc'].includes(x));
 if(PARTS.length){const dk=$('#desk');document.body.classList.add('solo');dk.classList.add('solo');PARTS.forEach(x=>dk.classList.add('s-'+x));if(QP.get('pip'))document.body.classList.add('pip');
@@ -806,14 +810,29 @@ if('serviceWorker' in navigator&&!inFrame&&location.protocol==='https:')navigato
 
 /* ---------- recolher janela ---------- */
 {const mb=$('#miniB'),standalone=matchMedia('(display-mode: standalone)').matches;if(PARTS.length||standalone)mb.hidden=false;let mini=null;
+  if(DESK&&PARTS.length){mb.title='Virar bolinha';mb.setAttribute('aria-label','Virar bolinha');mb.innerHTML='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"/></svg>';mb.onclick=()=>window.bancadaDesk.collapse()}
   const tgt=()=>QP.get('pip')?window.parent:window;
-  mb.onclick=()=>{const t=tgt();if(!mini){mini={w:t.outerWidth,h:t.outerHeight};document.body.classList.add('mini');mb.title='Voltar ao tamanho anterior';mb.innerHTML='<svg viewBox="0 0 20 20"><rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/></svg>';try{t.resizeTo(Math.max(240,($('#mtitle').textContent.length*9)+90),96)}catch(e){}}
+  if(!(DESK&&PARTS.length))mb.onclick=()=>{const t=tgt();if(!mini){mini={w:t.outerWidth,h:t.outerHeight};document.body.classList.add('mini');mb.title='Voltar ao tamanho anterior';mb.innerHTML='<svg viewBox="0 0 20 20"><rect x="4.5" y="4.5" width="11" height="11" rx="1.5"/></svg>';try{t.resizeTo(Math.max(240,($('#mtitle').textContent.length*9)+90),96)}catch(e){}}
     else{document.body.classList.remove('mini');mb.title='Recolher a janela';mb.innerHTML='<svg viewBox="0 0 20 20"><path d="M5 14.5h10"/></svg>';const want=mini;try{t.resizeTo(want.w,want.h)}catch(e){}mini=null;setTimeout(()=>{if(t.outerHeight<want.h-60)flash('Se a janela não voltar sozinha, puxe a borda dela para aumentar')},400)}}}
 /* ---------- tema claro / escuro ---------- */
 {const el=$('#sTheme'),root=document.documentElement,viewer=root.getAttribute('data-theme');let th=store.get('theme','auto');
   const apply=()=>{if(th==='auto'){if(viewer)root.setAttribute('data-theme',viewer);else root.removeAttribute('data-theme')}else root.setAttribute('data-theme',th);el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===th)))};apply();
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;th=b.dataset.v;store.set('theme',th);apply()});
   window.addEventListener('storage',e=>{if(e.key==='bancada:theme'&&e.newValue){try{th=JSON.parse(e.newValue)}catch(_){}apply()}})}
+
+/* ---------- backup ---------- */
+function bkData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bancada:'))d[k]=localStorage.getItem(k)}return JSON.stringify({app:'bancada',v:1,em:new Date().toLocaleString('pt-BR'),dados:d})}
+$('#bkOut').onclick=async()=>{let txt;try{txt=bkData()}catch(e){return flash('Não consegui ler os dados')}
+  const nome='bancada-backup-'+new Date().toLocaleDateString('pt-BR').split('/').reverse().join('-')+'.json';
+  if(DESK&&window.bancadaDesk.saveFile){const ok2=await window.bancadaDesk.saveFile(nome,txt);if(ok2)flash('Backup salvo');return}
+  if(inFrame){navigator.clipboard.writeText(txt).then(()=>flash('Dados copiados. Na outra versão, use Importar dados e cole'),()=>flash('Não deu para copiar aqui'));return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);flash('Arquivo de backup baixado')};
+$('#bkIn').onclick=()=>{$('#bkPanel').hidden=!$('#bkPanel').hidden};$('#bkX').onclick=()=>{$('#bkPanel').hidden=true};
+$('#bkFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#bkTxt').value=rd.result};rd.readAsText(f)});
+$('#bkGo').onclick=()=>{let o;try{o=JSON.parse($('#bkTxt').value)}catch(e){return flash('Esse texto não é um backup da Bancada')}
+  if(!o||o.app!=='bancada'||!o.dados)return flash('Esse texto não é um backup da Bancada');
+  try{Object.keys(localStorage).filter(k=>k.startsWith('bancada:')).forEach(k=>localStorage.removeItem(k));for(const k in o.dados)if(k.startsWith('bancada:'))localStorage.setItem(k,o.dados[k])}catch(e){return flash('Não coube tudo no espaço do navegador')}
+  flash('Dados importados');setTimeout(()=>location.reload(),600)};
 
 function settingsChanged(){store.set('set',S);applyAngles();evalAll();draw();if(cx.value.trim())calcUpdate()}
 applyAngles();

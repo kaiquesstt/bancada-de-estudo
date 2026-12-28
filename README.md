@@ -9,7 +9,13 @@ Uma página só para resolver questões de física e matemática no computador, 
 
 Acesse em: https://kaiquesstt.github.io/bancada-de-estudo/
 
-## Como programa
+## Programa com bolinhas (Windows)
+
+Na página [Releases](https://github.com/kaiquesstt/bancada-de-estudo/releases) fica o instalador `Bancada-de-estudo-instalador-...exe`. O programa mostra três bolinhas sempre por cima (Quadro, Caderno e Calculadora): clique para abrir a janela, arraste para mover, e o botão ○ (ou o X) faz a janela virar bolinha de novo. O ícone perto do relógio tem as outras opções.
+
+O código do programa fica na pasta `desktop/` e o instalador é montado pelo GitHub Actions quando uma etiqueta `programa-v*` é enviada.
+
+## Como app do navegador
 
 No Chrome ou no Edge, abra o endereço e clique em **Instalar** (ícone na barra de endereço ou no menu da engrenagem). Depois, o quadro, o caderno e a calculadora podem abrir em janelas separadas, e a calculadora e o caderno podem ficar numa janelinha sempre por cima.
 

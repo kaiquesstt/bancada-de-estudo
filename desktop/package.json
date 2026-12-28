@@ -1,0 +1,48 @@
+{
+  "name": "bancada-de-estudo",
+  "productName": "Bancada de estudo",
+  "version": "1.0.0",
+  "description": "Quadro, caderno de equações e calculadora em bolinhas flutuantes",
+  "author": "kaiquesstt",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node prepare-app.js",
+    "start": "node prepare-app.js && electron .",
+    "dist": "node prepare-app.js && electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "html2canvas": "1.4.1",
+    "katex": "0.16.9",
+    "mathjs": "12.4.2"
+  },
+  "build": {
+    "appId": "io.github.kaiquesstt.bancada",
+    "productName": "Bancada de estudo",
+    "artifactName": "Bancada-de-estudo-instalador-${version}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "bubble.html",
+      "icon.png",
+      "app/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bancada de estudo",
+      "installerLanguages": ["pt_BR"],
+      "language": "1046"
+    }
+  }
+}
